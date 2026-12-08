@@ -66,6 +66,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'todo.wsgi.application'
 
 # Настройка базы данных PostgreSQL (psql)
+'''
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -76,6 +77,15 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
+'''
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+
 
 # Валидация паролей пользователей
 AUTH_PASSWORD_VALIDATORS = [
