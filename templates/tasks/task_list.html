@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Все задачи — todo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h4 mb-0">Все задачи {% if only_important %}<span class="badge bg-warning text-dark">Только важные</span>{% endif %}</h3>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-primary btn-sm">+ Новая задача</a>
+</div>
+
+<div class="card p-3">
+    {% if tasks %}
+        <div class="list-group list-group-flush">
+            {% for task in tasks %}
+                <a href="{% url 'tasks:task_detail' task.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                        {% if task.is_important %}<span class="text-warning">★</span>{% endif %}
+                        <span class="{% if task.is_done %}text-decoration-line-through text-muted{% endif %} fw-semibold">
+                            {{ task.title }}
+                        </span>
+                        <div class="small text-muted">
+                            {{ task.human_duration }}{% if task.time_preset %} · {{ task.time_preset.name }}{% endif %} · {{ task.created_at|date:"d.m.Y" }}
+                        </div>
+                    </div>
+                    <div>
+                        {% if task.priority %}
+                            <span class="badge bg-{{ task.priority.color }}">{{ task.priority.name }}</span>
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Задач пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

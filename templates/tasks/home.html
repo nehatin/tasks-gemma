@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Главная — todo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="h4 mb-0">Панель задач</h2>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-primary">+ Новая задача</a>
+</div>
+
+<!-- Раздел: Одна рандомная задача по времени (пресеты по приоритету) -->
+<section class="card p-4 mb-4">
+    <h5 class="mb-2">Одна рандомная задача по времени</h5>
+    <p class="text-muted small mb-3">
+        Нажмите на временной пресет (перечислены по приоритету), чтобы получить 1 случайное задание этой длительности:
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        {% for preset in presets_by_priority %}
+            <a href="{% url 'tasks:preset_one_random' preset.pk %}" class="btn btn-outline-primary btn-sm">
+                {{ preset.name }}
+            </a>
+        {% empty %}
+            <span class="text-muted">Пресеты времени не настроены. Добавьте их в админке или выполните <code>seed_defaults</code>.</span>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Раздел: Пресеты от коротких к долгим (ссылки на 2 случайные задачи) -->
+<section class="card p-4 mb-4">
+    <h5 class="mb-2">От коротких к долгим — 2 случайные задачи</h5>
+    <p class="text-muted small mb-3">
+        Выберите промежуток, чтобы получить две случайные задачи на это время:
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        {% for preset in presets_short_to_long %}
+            <a href="{% url 'tasks:preset_two_random' preset.pk %}" class="btn btn-outline-dark btn-sm">
+                {{ preset.name }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Раздел: Пресеты времени и 5 случайных задач под каждым -->
+<h5 class="mb-3">Задачи по временным промежуткам (до 5 случайных)</h5>
+<div class="row g-3">
+    {% for item in presets_with_five_tasks %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                    <a href="{% url 'tasks:preset_full_list' item.preset.pk %}" class="preset-link fs-6">
+                        {{ item.preset.name }}
+                    </a>
+                    <a href="{% url 'tasks:preset_full_list' item.preset.pk %}" class="small text-muted text-decoration-none">
+                        весь список →
+                    </a>
+                </div>
+                {% if item.tasks %}
+                    <ul class="list-unstyled mb-0">
+                        {% for task in item.tasks %}
+                            <li class="mb-2">
+                                <a href="{% url 'tasks:task_detail' task.pk %}" class="task-link">
+                                    {% if task.is_important %}<span class="text-warning">★</span>{% endif %}
+                                    {{ task.title }}
+                                </a>
+                                {% if task.priority %}
+                                    <span class="badge bg-{{ task.priority.color }} ms-1">{{ task.priority.name }}</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">Нет активных задач для этого промежутка.</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

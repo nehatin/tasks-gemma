@@ -1,0 +1,14 @@
+# Пример конфигурации Nginx (/etc/nginx/sites-available/todo)
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    location /static/ {
+        alias /path/to/todo/staticfiles/;
+    }
+
+    location / {
+        include proxy_params;
+        proxy_pass http://unix:/run/todo_gunicorn.sock;
+    }
+}

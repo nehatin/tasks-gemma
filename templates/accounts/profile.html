@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — todo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4">
+            <h4 class="mb-3">Профиль: {{ user.username }}</h4>
+            {% if tg_profile %}
+                <div class="alert alert-success">
+                    Telegram привязан:
+                    <strong>{% if tg_profile.telegram_username %}@{{ tg_profile.telegram_username }}{% else %}ID {{ tg_profile.telegram_id }}{% endif %}</strong>
+                </div>
+            {% else %}
+                <p class="text-muted">Telegram пока не привязан к этому аккаунту.</p>
+                {% if telegram_bot_username and link_token %}
+                    <a href="https://t.me/{{ telegram_bot_username }}?start=auth_{{ link_token.token }}"
+                       target="_blank"
+                       class="btn btn-info text-white mb-2">
+                        Привязать через @{{ telegram_bot_username }}
+                    </a>
+                    <div class="small text-muted" id="link-status">
+                        Или отправьте боту: <code>/login {{ link_token.short_code }}</code>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if link_token and telegram_bot_username %}
+<script>
+const linkUrl = "{% url 'accounts:telegram_check_token' link_token.token %}";
+const linkTimer = setInterval(async () => {
+    try {
+        const resp = await fetch(linkUrl);
+        const data = await resp.json();
+        if (data.status === 'confirmed') {
+            clearInterval(linkTimer);
+            window.location.href = data.redirect_url;
+        }
+    } catch (e) {}
+}, 2500);
+</script>
+{% endif %}
+{% endblock %}

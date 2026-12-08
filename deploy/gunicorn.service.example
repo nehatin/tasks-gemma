@@ -1,0 +1,13 @@
+# Пример systemd-сервиса для Gunicorn (/etc/systemd/system/todo_gunicorn.service)
+[Unit]
+Description=Gunicorn daemon for todo Django project
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/todo
+ExecStart=/path/to/venv/bin/gunicorn --access-logfile - --workers 3 --bind unix:/run/todo_gunicorn.sock todo.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

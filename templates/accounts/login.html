@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Вход — todo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 mb-4">
+            <h4 class="mb-3">Вход в todo</h4>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label">Имя пользователя</label>
+                    {{ form.username }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    {{ form.password }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Войти</button>
+            </form>
+            <div class="text-center mt-3">
+                <span class="text-muted small">Нет аккаунта?</span>
+                <a href="{% url 'accounts:register' %}" class="small">Зарегистрироваться</a>
+            </div>
+        </div>
+
+        <div class="card p-4">
+            <h5 class="mb-2">Вход через Telegram</h5>
+            {% if telegram_bot_username %}
+                <p class="text-muted small mb-3">
+                    1) Нажмите кнопку для входа через бота (работает без домена и HTTPS):
+                </p>
+                <a href="https://t.me/{{ telegram_bot_username }}?start=auth_{{ tg_token.token }}"
+                   target="_blank"
+                   class="btn btn-info text-white w-100 mb-2">
+                    Открыть @{{ telegram_bot_username }} и войти
+                </a>
+                <div class="alert alert-light border text-center small mb-3">
+                    Или отправьте боту команду: <code>/login {{ tg_token.short_code }}</code>
+                    <div id="tg-status" class="text-muted mt-1">Ожидание подтверждения в боте...</div>
+                </div>
+
+                <p class="text-muted small mb-2">2) Или через официальный Telegram Login Widget (если настроен HTTPS-домен):</p>
+                <div class="text-center">
+                    <script async src="https://telegram.org/js/telegram-widget.js?22"
+                            data-telegram-login="{{ telegram_bot_username }}"
+                            data-size="medium"
+                            data-auth-url="{% url 'accounts:telegram_callback' %}"
+                            data-request-access="write"></script>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">
+                    Укажите <code>TELEGRAM_BOT_USERNAME</code> и <code>TELEGRAM_BOT_TOKEN</code> в <code>.env</code>, чтобы активировать вход через Telegram.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if telegram_bot_username %}
+<script>
+const checkUrl = "{% url 'accounts:telegram_check_token' tg_token.token %}";
+const statusEl = document.getElementById('tg-status');
+const timer = setInterval(async () => {
+    try {
+        const resp = await fetch(checkUrl);
+        const data = await resp.json();
+        if (data.status === 'confirmed') {
+            clearInterval(timer);
+            statusEl.textContent = 'Вход подтверждён! Перенаправление...';
+            window.location.href = data.redirect_url;
+        } else if (data.status === 'expired') {
+            clearInterval(timer);
+            statusEl.textContent = 'Код истёк. Обновите страницу для нового кода.';
+        }
+    } catch (e) {}
+}, 2500);
+</script>
+{% endif %}
+{% endblock %}

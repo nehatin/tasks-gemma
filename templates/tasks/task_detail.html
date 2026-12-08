@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — todo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h3 class="mb-1">
+                        {% if task.is_important %}<span class="text-warning">★</span>{% endif %}
+                        {{ task.title }}
+                    </h3>
+                    <div class="text-muted small">
+                        Создана: {{ task.created_at|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if task.is_done %}
+                        <span class="badge bg-success fs-6">Готово</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">В работе</span>
+                    {% endif %}
+                    {% if task.priority %}
+                        <span class="badge bg-{{ task.priority.color }} fs-6">{{ task.priority.name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                {% if task.description %}
+                    <p class="mb-0" style="white-space: pre-line;">{{ task.description }}</p>
+                {% else %}
+                    <p class="text-muted fst-italic mb-0">Описание не указано.</p>
+                {% endif %}
+            </div>
+
+            <div class="p-3 bg-light rounded border mb-4">
+                <div class="mb-2">
+                    <strong>Время выполнения:</strong> {{ task.human_duration }}
+                    {% if task.time_preset %}
+                        <span class="badge bg-info text-dark ms-1">Пресет: {{ task.time_preset.name }}</span>
+                    {% endif %}
+                </div>
+                <form method="post" class="row g-2 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-md-5">
+                        {{ duration_form.preset_choice }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ duration_form.manual_time_value }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ duration_form.manual_time_unit }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Обновить</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div class="d-flex gap-2">
+                    <form method="post" action="{% url 'tasks:task_toggle_done' task.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-success">
+                            {% if task.is_done %}Вернуть в работу{% else %}Отметить готовой{% endif %}
+                        </button>
+                    </form>
+                    <a href="{% url 'tasks:task_edit_text' task.pk %}" class="btn btn-primary">
+                        Редактировать текст
+                    </a>
+                </div>
+                <form method="post" action="{% url 'tasks:task_delete' task.pk %}"
+                      onsubmit="return confirm('Удалить задачу безвозвратно?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">Удалить задачу</button>
+                </form>
+            </div>
+        </div>
+
+        <a href="{% url 'tasks:home' %}" class="btn btn-link px-0">← На главную</a>
+    </div>
+</div>
+{% endblock %}
